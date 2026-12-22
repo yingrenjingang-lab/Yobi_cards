@@ -1,6 +1,6 @@
 // 予備試験カード：ネットなしでも開けるように、ページを端末に保存する
 // 中身を更新したときは、下の名前の数字を1つ上げてください。
-const CACHE = 'yobi-cards-v2';
+const CACHE = 'yobi-cards-v3';
 const FILES = ['./', './index.html', './icon.png'];
 
 self.addEventListener('install', e => {

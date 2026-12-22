@@ -51,6 +51,14 @@
       user-select: none;
     }
 
+    /* iPhoneのホーム画面版で、画面の高さが上のステータスバーの分だけ短く扱われ、
+       下に隙間ができる不具合の対策。sa-fix はホーム画面から開いたときだけ付く */
+    html.sa-fix #app {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--app-h);
+    }
+    html.sa-fix .fixed.inset-0 { bottom: auto; height: var(--app-h); }
+
     .allow-select {
       user-select: text;
     }
@@ -120,6 +128,36 @@
     .mx-ic-green { color: #6ee7b7; }
     .mx-ic-red { color: #fda4af; }
   </style>
+<script>
+  // iPhoneのホーム画面版：画面いっぱいの高さを測って --app-h に入れる
+  (function () {
+    var de = document.documentElement;
+    function standalone() {
+      return window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    }
+    function fit() {
+      if (!standalone()) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      var a = screen.width, b = screen.height;
+      var portrait = h >= w;
+      var fullW = portrait ? Math.min(a, b) : Math.max(a, b);
+      var fullH = portrait ? Math.max(a, b) : Math.min(a, b);
+      var gap = fullH - h;
+      if (Math.abs(w - fullW) <= 2 && gap > 0 && gap <= 100) {
+        de.style.setProperty('--app-h', fullH + 'px');
+        de.classList.add('sa-fix');
+      } else {
+        de.classList.remove('sa-fix');
+        de.style.removeProperty('--app-h');
+      }
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('pageshow', fit);
+    window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+  })();
+  </script>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 flex flex-col">
 
@@ -133,7 +171,7 @@
           <i class="fa-solid fa-scale-balanced text-sm"></i>
         </div>
         <div>
-          <h1 id="header-title" class="text-base font-extrabold tracking-tight leading-tight">予備試験 7科目</h1>
+          <h1 id="header-title" class="text-base font-bold tracking-tight leading-tight">予備試験 7科目</h1>
           <p id="header-subtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">論文頻出 論点カード</p>
         </div>
       </div>
